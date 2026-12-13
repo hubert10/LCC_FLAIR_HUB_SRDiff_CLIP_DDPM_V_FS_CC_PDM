@@ -232,36 +232,9 @@ class SITSAerialSegmenter(nn.Module):
 
         # Aerial branch
         hr_0, hr_1, hr_2, hr_3, hr_4 = self.aer_net_enc(aerial)
-
-        # print("---------------SR Reduced Temp Feats-------------------")
-        # print("red_temp_feats 0:", red_temp_feats[0].shape)
-        # print("red_temp_feats 1:", red_temp_feats[1].shape)
-        # print("red_temp_feats 2:", red_temp_feats[2].shape)
-
-        # # red_temp_feats 0: torch.Size([2, 64, 64, 64])
-        # # red_temp_feats 1: torch.Size([2, 128, 32, 32])
-        # # red_temp_feats 2: torch.Size([2, 256, 16, 16])
-        # print()
-
-        # print("--------------- Multi res SR Feats-------------------")
-        # print("multi_lvls_cls 0:", multi_lvls_cls[0].shape)
-        # print("multi_lvls_cls 1:", multi_lvls_cls[1].shape)
-        # print("multi_lvls_cls 2:", multi_lvls_cls[2].shape)
-        # # multi_lvls_cls 0: torch.Size([2, 13, 64, 64])
-        # # multi_lvls_cls 1: torch.Size([2, 13, 64, 64])
-        # # multi_lvls_cls 2: torch.Size([2, 13, 64, 64])
-
-        # Fusion FFCA
+  
+        # Fusion SITS and Aerial imagery using Cross-attention fusion approach at multiple scales
         fus_2, fus_3, fus_4 = self.fusion_module([hr_2, hr_3, hr_4], red_temp_feats[:3])
-
-        # print("---------------SR Reduced Temp Feats-------------------")
-        # print("fusion outputs 2:", res2.shape)
-        # print("fusion outputs 3:", res3.shape)
-        # print("fusion outputs 4:", res4.shape)
-        # # fusion outputs 2: torch.Size([2, 128, 64, 64])
-        # # fusion outputs 3: torch.Size([2, 256, 32, 32])
-        # # fusion outputs 4: torch.Size([2, 512, 16, 16])
-        # print()
 
         # Decoder
         logits = self.aer_net_dec(hr_0, hr_1, fus_2, fus_3, fus_4, h_hr, w_hr)
